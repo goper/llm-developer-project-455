@@ -1,0 +1,60 @@
+runs/2026-12-01_1142_iter-2-contracts/report.md
+  s_d41c4e028801be::t_187d73cd270142 30-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "6dd85321a9ed529371f7d9b79a567e679a7adead",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 118,
+          "output_tokens": 46478,
+          "cache_read_tokens": 23715153,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 87958,
+          "assistant_messages": 56,
+          "turns": 7,
+          "ai_wall_ms": 112956,
+          "first_ts": "2026-12-01T07:46:47.467Z",
+          "last_ts": "2026-12-01T09:04:20.409Z",
+          "session_total_output_tokens": 373948
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 19,
+          "result_chars": 12204,
+          "result_input_tokens": 36,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 22059,
+          "call_output_tokens": 16599
+        },
+        {
+          "tool": "Write",
+          "model": "claude-opus-5-5",
+          "calls": 1,
+          "result_chars": 154,
+          "result_input_tokens": 2,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 667,
+          "call_output_tokens": 1765
+        }
+      ],
+      "accepted_lines": 18,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
