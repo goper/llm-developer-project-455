@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T15:06:48",
+  "git_rev": "6cfd0fd",
+  "battery_version": "baf904b3eab9",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "v0.2",
+  "label": "release-v0.3-local",
+  "notes": "прогон для выпуска v0.3: та же модель, launch.args без --num_thread",
+  "run": "2026-12-01_1506_release-v0.3-local"
+}

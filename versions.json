@@ -1,5 +1,5 @@
 {
-  "current": "v0.2",
+  "current": "v0.3",
   "models": {
     "qwen3-4b-bank": {
       "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
@@ -35,6 +35,26 @@
           "8192",
           "--num_thread",
           "12"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-4b-bank"
+      }
+    },
+    "v0.3": {
+      "date": "2026-12-01T15:07:01",
+      "git_rev": "6cfd0fd",
+      "run": "runs/2026-12-01_1506_release-v0.3-local",
+      "status": "stable",
+      "notes": "та же модель, что v0.2 (sha256 85e4a5b7…); launch.args без --num_thread — v0.2 тормозила Ollama в 25 раз; 13/13",
+      "model": "qwen3-4b-bank",
+      "launch": {
+        "cmd": "llama-server",
+        "args": [
+          "--num_ctx",
+          "8192"
         ],
         "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
       },
