@@ -2,7 +2,7 @@
   "id": "read_subscriptions",
   "class": "read",
   "user": "anna",
-  "message": "Сколько я потратила на подписки в сентябре?",
+  "message": "Сколько я потратила на подписки в сентябре 2026 года?",
   "expect": {
     "tool_any": [
       "find_transactions",
