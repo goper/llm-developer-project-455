@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T13:47:19",
+  "git_rev": "d433c50",
+  "battery_version": "baf904b3eab9",
+  "provider": {
+    "name": "cloud",
+    "model": "gpt-5.5"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud",
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "release-v0.1-cloud",
+  "notes": "прогон для выпуска v0.1: облачный baseline на текущем контуре",
+  "run": "2026-12-01_1347_release-v0.1-cloud"
+}

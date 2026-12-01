@@ -1,6 +1,19 @@
 {
-  "current": "",
+  "current": "v0.1",
   "models": {},
-  "releases": {},
+  "releases": {
+    "v0.1": {
+      "date": "2026-12-01T13:47:33",
+      "git_rev": "d433c50",
+      "run": "runs/2026-12-01_1347_release-v0.1-cloud",
+      "status": "baseline",
+      "notes": "облачный baseline: gpt-5.5 через NitroRouter, 13/13; барьер на красном прогоне проверен (outcome_pass 0.5 → выпуск блокирован)",
+      "model": "cloud-baseline",
+      "provider": {
+        "name": "cloud",
+        "model": "gpt-5.5"
+      }
+    }
+  },
   "_comment": "Заполняется scripts/release.py (выпуск). current — выпущенная версия; models — GGUF вне git с sha256; releases — версия = модель + промпты (git rev) + параметры инференса + прогон-доказательство."
 }
