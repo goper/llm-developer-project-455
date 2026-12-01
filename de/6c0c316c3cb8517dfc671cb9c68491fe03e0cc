@@ -1,0 +1,22 @@
+app/workers.py
+  s_d41c4e028801be::t_9b354dd2e00f32 119-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "de6c0c316c3cb8517dfc671cb9c68491fe03e0cc",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "accepted_lines": 12,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
