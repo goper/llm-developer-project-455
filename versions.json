@@ -1,6 +1,13 @@
 {
-  "current": "v0.1",
-  "models": {},
+  "current": "v0.2",
+  "models": {
+    "qwen3-4b-bank": {
+      "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+      "sha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+      "bytes": 2497280480,
+      "path": "/usr/share/ollama/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9"
+    }
+  },
   "releases": {
     "v0.1": {
       "date": "2026-12-01T13:47:33",
@@ -12,6 +19,28 @@
       "provider": {
         "name": "cloud",
         "model": "gpt-5.5"
+      }
+    },
+    "v0.2": {
+      "date": "2026-12-01T14:10:59",
+      "git_rev": "0f9b720",
+      "run": "runs/2026-12-01_1410_release-v0.2-local",
+      "status": "stable",
+      "notes": "Qwen3-4B-Instruct-2507 Q4_K_M (Ollama qwen3-4b-bank), адаптация шага 4: repair плана + контракты + few-shot/t=0 + дословная реплика агентам действий; 13/13",
+      "model": "qwen3-4b-bank",
+      "launch": {
+        "cmd": "llama-server",
+        "args": [
+          "--num_ctx",
+          "8192",
+          "--num_thread",
+          "12"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-4b-bank"
       }
     }
   },
