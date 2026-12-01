@@ -1,0 +1,26 @@
+runs/2026-12-01_1347_release-v0.1-cloud/metrics.json
+  s_d41c4e028801be::t_db8f6140d6a785 1-183
+runs/2026-12-01_1347_release-v0.1-cloud/report.md
+  s_d41c4e028801be::t_db8f6140d6a785 1-30
+runs/2026-12-01_1347_release-v0.1-cloud/manifest.json
+  s_d41c4e028801be::t_db8f6140d6a785 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "0f9b7204cdea3f4e8858a2f39834d056d1d7d780",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "accepted_lines": 236,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
