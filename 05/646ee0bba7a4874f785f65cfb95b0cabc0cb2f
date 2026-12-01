@@ -1,0 +1,28 @@
+scripts/launch_local.py
+  s_d41c4e028801be::t_dfd02bcb89ad90 98-117,126-127,129
+app/editor.py
+  s_d41c4e028801be::t_d7be4ca6bd9850 17-22
+app/workers.py
+  s_d41c4e028801be::t_d7be4ca6bd9850 36-37,95-115,118,122-125
+app/planner.py
+  s_d41c4e028801be::t_8f4d0a53aeb3a2 88-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "05646ee0bba7a4874f785f65cfb95b0cabc0cb2f",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "accepted_lines": 63,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
