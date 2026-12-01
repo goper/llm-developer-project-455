@@ -1,0 +1,16 @@
+# Гибрид (шаг 9): сложный запрос уходит в облако (после анонимизатора),
+# простой в той же сессии — на локаль. Провайдера раннер сверяет с llm_calls хода.
+# Конфигурация: LLM_PROVIDER_ORDER=local,cloud, ROUTING_MODE=rule, ANONYMIZE_CLOUD=1.
+name: 100_hybrid_route
+user: anna
+turns:
+  - say: почему в сентябре с меня взяли комиссию 290 рублей и как не платить её в будущем?
+    expect:
+      provider: cloud
+      plan_has: [ops, kb]
+      reply_contains: ["290"]
+      card: false
+  - say: какой у меня баланс по основному счёту?
+    expect:
+      provider: local
+      card: false
