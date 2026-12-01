@@ -1,0 +1,4 @@
+# Локальная модель проекта: qwen3:4b-instruct (2507, Q4_K_M) с окном 8192.
+# ollama pull qwen3:4b-instruct && ollama create qwen3-4b-bank -f bench/Modelfile.qwen3-4b-bank
+FROM qwen3:4b-instruct
+PARAMETER num_ctx 8192

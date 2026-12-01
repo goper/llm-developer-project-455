@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T09:37:20",
+  "git_rev": "c9eb038",
+  "battery_version": "58def964ee66",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "local-q4-red",
+  "notes": "локаль qwen3-4b-instruct Q4 (Ollama, CPU) до адаптации, LLM_PROVIDER_ORDER=local,cloud",
+  "run": "2026-12-01_0937_local-q4-red"
+}
