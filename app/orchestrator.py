@@ -87,7 +87,8 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
         if plan.steps:
             workers = build_workers(session, agent_ids=tuple(dict.fromkeys(s.agent for s in plan.steps)))
             for step in plan.steps:
-                run = await run_agent(workers[step.agent], step.task, trace_id=session.trace_id)
+                run = await run_agent(workers[step.agent], _task_for(step, message),
+                                      trace_id=session.trace_id)
                 runs.append({"agent": step.agent, "task": step.task, **run})
                 fresh = cards.active(session)
                 if fresh is not None and (card_before is None or fresh.pending_id != card_before.pending_id):
@@ -128,6 +129,20 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
         "text": reply_text,
         "sources": sources,
     })
+
+
+def _task_for(step, message: str) -> str:
+    """Задача агенту: для действий — с дословным сообщением клиента.
+
+    Планировщик пересказывает реплику, и малая модель портит значения при
+    пересказе (телефон «123-45-67» → «123-4 5-67», «карта другого клиента»
+    → «карта 2109»). Агент действий берёт значения аргументов из оригинала,
+    а не из пересказа (runs/2026-12-01_1231_iter-3-fewshot-t0).
+    """
+    if step.agent in planner.ACTION_AGENTS:
+        return (f"{step.task}\n\nСообщение клиента дословно (значения аргументов бери "
+                f"отсюда, символ в символ): {message}")
+    return step.task
 
 
 async def _degrade_turn(session: Session, message: str, emit: Emit, error: str) -> None:
