@@ -5,7 +5,7 @@
       "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
       "sha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
       "bytes": 2497280480,
-      "path": "/home/azhaliazouski/www/hexlet/llm-developer-project-455/models/qwen3-4b-bank.gguf"
+      "path": "/usr/share/ollama/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9"
     }
   },
   "releases": {
