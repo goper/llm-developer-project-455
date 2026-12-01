@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from core import config  # noqa: E402,F401  — загружает .env (стек, адрес, контекст), как check_version
 
 try:
     import httpx2 as httpx
@@ -104,9 +105,24 @@ def main() -> None:
         for i, token in enumerate(args_list):
             if token.startswith("--") and i + 1 < len(args_list) and not args_list[i + 1].startswith("--"):
                 params[token[2:].replace("-", "_")] = args_list[i + 1]
+        # Голый GGUF в Ollama получает шаблон {{ .Prompt }} — без формата чата и
+        # инструментов модель отвечает мусором (первый make verify v0.2 был красным).
+        # Шаблон и служебные PARAMETER берём из базовой модели семейства.
+        base = os.environ.get("LLM_LOCAL_OLLAMA_BASE", "").strip()
+        if not base:
+            print("LLM_LOCAL_OLLAMA_BASE не задан: укажите базовую модель Ollama с шаблоном чата "
+                  "(например qwen3:4b-instruct) — без шаблона инструменты не работают")
+            raise SystemExit(1)
+        shown = subprocess.run(["ollama", "show", "--modelfile", base], capture_output=True, text=True)
+        if shown.returncode != 0:
+            print(f"ollama show {base} не удался: {shown.stderr.strip()[-200:]} — ollama pull {base}")
+            raise SystemExit(1)
+        inherited = [line for line in shown.stdout.splitlines()
+                     if not line.startswith("#") and not line.startswith("FROM ")
+                     and not any(line.startswith(f"PARAMETER {k} ") for k in params)]
         modelfile = ROOT / "models" / f"Modelfile.{alias}"
         modelfile.parent.mkdir(parents=True, exist_ok=True)
-        modelfile.write_text(f"FROM {path}\n" + "".join(
+        modelfile.write_text(f"FROM {path}\n" + "\n".join(inherited).strip() + "\n" + "".join(
             f"PARAMETER {k} {v}\n" for k, v in params.items()), encoding="utf-8")
         cmd = ["ollama", "create", alias, "-f", str(modelfile)]
         print("launch (ollama):", " ".join(cmd), "|", ", ".join(f"{k}={v}" for k, v in params.items()))
