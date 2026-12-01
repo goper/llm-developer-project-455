@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T12:58:40",
+  "git_rev": "7cda382",
+  "battery_version": "58def964ee66",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-4-verbatim",
+  "notes": "iter-4: дословное сообщение клиента агентам действий",
+  "run": "2026-12-01_1258_iter-4-verbatim"
+}
