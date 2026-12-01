@@ -107,6 +107,63 @@ def _extra_body(prefix: str) -> dict | None:
     return value if isinstance(value, dict) and value else None
 
 
+class _JsonRepairCompletions:
+    """Ответ на запрос со схемой (response_format) без забора ```json.
+
+    Часть шлюзов и малых моделей заворачивает правильный JSON в markdown-
+    забор, и SDK агентов падает с «Invalid JSON when parsing model output».
+    Ремонт на транспорте: снимаем забор и «размышления» <think>, сам JSON
+    не трогаем — если он битый, разбор по-прежнему упадёт честно.
+    """
+
+    def __init__(self, completions):
+        self._completions = completions
+
+    async def create(self, *args, **kwargs):
+        response = await self._completions.create(*args, **kwargs)
+        if kwargs.get("response_format") and not kwargs.get("stream"):
+            for choice in getattr(response, "choices", None) or []:
+                message = getattr(choice, "message", None)
+                content = getattr(message, "content", None)
+                if isinstance(content, str):
+                    message.content = _strip_fence(content)
+        return response
+
+    def __getattr__(self, name):
+        return getattr(self._completions, name)
+
+
+class _JsonRepairChat:
+    def __init__(self, chat):
+        self._chat = chat
+        self.completions = _JsonRepairCompletions(chat.completions)
+
+    def __getattr__(self, name):
+        return getattr(self._chat, name)
+
+
+class JsonRepairClient:
+    """AsyncOpenAI-клиент пула с ремонтом JSON-ответов (см. _JsonRepairCompletions)."""
+
+    def __init__(self, client):
+        self._client = client
+        self.chat = _JsonRepairChat(client.chat)
+
+    def with_options(self, **kwargs):
+        return JsonRepairClient(self._client.with_options(**kwargs))
+
+    def __getattr__(self, name):
+        return getattr(self._client, name)
+
+
+def _strip_fence(content: str) -> str:
+    import re
+
+    text = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
+    match = re.fullmatch(r"```(?:json|JSON)?\s*(.*?)\s*```", text, flags=re.DOTALL)
+    return match.group(1) if match else text
+
+
 def _make_client(base_url: str, api_key: str):
     from openai import AsyncOpenAI
 
@@ -136,7 +193,7 @@ def setup_pool() -> list[Provider]:
         if not base_url:
             continue  # провайдер не настроен — легально пропускаем
         model = os.environ.get(f"{prefix}MODEL", "").strip() or name
-        client = _make_client(base_url, os.environ.get(f"{prefix}API_KEY", "").strip())
+        client = JsonRepairClient(_make_client(base_url, os.environ.get(f"{prefix}API_KEY", "").strip()))
         if name == "cloud" and os.environ.get("ANONYMIZE_CLOUD", "1") != "0":
             from inference.anonymizer import MaskedAsyncOpenAI
 
