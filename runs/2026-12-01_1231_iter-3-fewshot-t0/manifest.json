@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T12:31:32",
+  "git_rev": "de6c0c3",
+  "battery_version": "58def964ee66",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-3-fewshot-t0",
+  "notes": "iter-3: few-shot агента действий + temperature 0",
+  "run": "2026-12-01_1231_iter-3-fewshot-t0"
+}
