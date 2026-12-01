@@ -1,0 +1,69 @@
+runs/2026-12-01_0950_run/report.md
+  s_d41c4e028801be::t_a9e4975af6acaa 1-30
+runs/2026-12-01_0950_run/metrics.json
+  s_d41c4e028801be::t_a9e4975af6acaa 1-185
+runs/2026-12-01_0950_run/manifest.json
+  s_d41c4e028801be::t_a9e4975af6acaa 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "d819b425c9f95e83f9696cf67eb702062501a7df",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 38,
+          "output_tokens": 21326,
+          "cache_read_tokens": 6808061,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 32745,
+          "assistant_messages": 18,
+          "turns": 1,
+          "ai_wall_ms": 35970,
+          "first_ts": "2026-12-01T06:37:26.466Z",
+          "last_ts": "2026-12-01T06:47:39.089Z",
+          "session_total_output_tokens": 287167
+        },
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 4,
+          "output_tokens": 726,
+          "cache_read_tokens": 745080,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 1766,
+          "assistant_messages": 2,
+          "turns": 0,
+          "ai_wall_ms": 25,
+          "first_ts": "2026-12-01T06:09:20.229Z",
+          "last_ts": "2026-12-01T06:09:20.254Z",
+          "skill": "claude-api",
+          "session_total_output_tokens": 287167
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 7,
+          "result_chars": 7407,
+          "result_input_tokens": 14,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 12133,
+          "call_output_tokens": 7485
+        }
+      ],
+      "accepted_lines": 238,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
