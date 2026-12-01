@@ -1,0 +1,25 @@
+inference/guided.py
+  s_d41c4e028801be::t_5686c939a86091 33,105-109,117
+app/planner.py
+  s_d41c4e028801be::t_b68ed53894ee24 164,181
+  s_d41c4e028801be::t_5686c939a86091 119-163,165-180,182-187,192-194,196-197,199,202-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "d67daac5556f1aa22e5cab1b4f8ab6f306b15a39",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "accepted_lines": 101,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
