@@ -1,0 +1,76 @@
+inference/providers.py
+  s_d41c4e028801be::t_d90ead56bac48b 110-166,196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "c9f7fe77b4bded1e9ad5f3309c601907f04d73e6",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "unknown"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 144,
+          "output_tokens": 36430,
+          "cache_read_tokens": 18491839,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 70014,
+          "assistant_messages": 68,
+          "turns": 3,
+          "ai_wall_ms": 109953,
+          "first_ts": "2026-12-01T05:38:14.687Z",
+          "last_ts": "2026-12-01T05:55:03.160Z",
+          "session_total_output_tokens": 221589
+        },
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 44,
+          "output_tokens": 19623,
+          "cache_read_tokens": 7370077,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 178516,
+          "assistant_messages": 22,
+          "turns": 0,
+          "ai_wall_ms": 47667,
+          "first_ts": "2026-12-01T05:55:14.112Z",
+          "last_ts": "2026-12-01T05:57:15.935Z",
+          "skill": "claude-api",
+          "skill_invocations": 1,
+          "session_total_output_tokens": 221589
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 37,
+          "result_chars": 27645,
+          "result_input_tokens": 74,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 37050,
+          "call_output_tokens": 20600
+        },
+        {
+          "tool": "Skill",
+          "model": "claude-opus-5-5",
+          "calls": 1,
+          "result_chars": 27,
+          "result_input_tokens": 2,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 52668,
+          "call_output_tokens": 193
+        }
+      ],
+      "accepted_lines": 58,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
