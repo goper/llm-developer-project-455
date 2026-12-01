@@ -308,6 +308,12 @@ async def _plan_of(session: Session, message: str, emit: Emit):
         session.planner, session.thread, message, trace_id=session.trace_id
     )
     plan, dropped = planner.gate(raw_plan)
+    client_texts = [message] + [
+        str(item.get("content")) for item in (session.thread or [])
+        if isinstance(item, dict) and item.get("role") == "user"
+    ]
+    plan, ungrounded = planner.ground(plan, client_texts)
+    dropped += ungrounded
 
     agents = [f"{s.agent}: {s.task}" for s in plan.steps]
     for reason in dropped:

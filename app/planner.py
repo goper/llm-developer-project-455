@@ -129,6 +129,34 @@ def gate(plan: Plan) -> tuple[Plan, list[str]]:
     return Plan(steps=clean, question=plan.question), dropped
 
 
+GROUNDING_QUESTION = (
+    "Уточните, пожалуйста, какую карту иметь в виду — назовите последние 4 цифры."
+)
+
+
+def ground(plan: Plan, client_texts: list[str]) -> tuple[Plan, list[str]]:
+    """Заземление действия: маска карты в task шага actions должна прийти от клиента.
+
+    Малая модель «угадывает» карту: «заблокируй мою карту» при двух картах →
+    task «заблокировать карту •4417», хотя клиент маску не называл
+    (data/dialogs/42_block_card_choose на локали). Маски, которых нет ни в
+    одной реплике клиента этого диалога, — выдуманный аргумент: действие не
+    готовим, ход отвечает уточнением.
+    """
+    import re
+
+    said = set(re.findall(r"(?<!\d)\d{4}(?!\d)", " ".join(client_texts)))
+    for step in plan.steps:
+        if step.agent != "actions":
+            continue
+        masks = set(re.findall(r"(?<![\d.,])\d{4}(?![\d.,])", step.task))
+        invented = masks - said
+        if invented:
+            return (Plan(steps=[], question=GROUNDING_QUESTION),
+                    [f"actions: маска {', '.join(sorted(invented))} не от клиента — уточняем"])
+    return plan, []
+
+
 # Инструменты доменных агентов: имя инструмента в task — признак «пустого» плана
 _TOOL_NAMES = {
     "get_my_overview", "get_my_cards", "get_card_limits", "get_my_contacts",
