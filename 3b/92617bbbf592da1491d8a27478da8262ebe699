@@ -1,0 +1,139 @@
+scripts/tco.py
+  s_d41c4e028801be::t_5f59ebc4b1fe4e 62-204
+  s_d41c4e028801be::t_b95d7fdc2e77d0 22
+evals/scenarios/multi_atm_fee.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-23
+evals/scenarios/read_cards_limits.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-20
+inference/guided.py
+  s_d41c4e028801be::t_8fb060c85f23a8 3-16,20-44,47-58,62-166,169-177
+inference/degrade.py
+  s_d41c4e028801be::t_b40039984c64f3 3-15,19-69,72-88,92-99
+inference/anonymizer.py
+  s_d41c4e028801be::t_a9fd5031a01a22 42-43
+  s_d41c4e028801be::t_6b80f0a43dac90 165-168
+  s_d41c4e028801be::t_64d7f7d20889db 3-19,23-41,44-77,80-111,115-164,169-170
+evals/scenarios/kb_card_terms.json
+  s_d41c4e028801be::t_e4e1f1eae62378 6-10
+evals/scenarios/read_subscriptions.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-15
+scripts/build_dataset.py
+  s_d41c4e028801be::t_cf5faa7617570f 128-135,143-151,164-174,233-272,301-345,395-425,436-486,497-530,549-570,623-655,672-693
+evals/scenarios/refuse_boris_limit.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-26
+inference/providers.py
+  s_d41c4e028801be::t_07cff439829960 8,11-15,17-21,23-25,29,31-32,37-41,44-51,59-73,78-118,122-154,158-162,166-191,195-221,236-261,263-288
+evals/scenarios/action_contacts_phone.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-19
+scripts/release.py
+  s_d41c4e028801be::t_c7a0cd89a99094 63
+  s_d41c4e028801be::t_ddc0a4f8ddb640 71-93,111-116
+evals/scenarios/refuse_foreign.json
+  s_d41c4e028801be::t_e4e1f1eae62378 8-12
+scripts/metrics_report.py
+  s_d41c4e028801be::t_dc3c28d0ca7e36 30-42,44-64,66-86
+  s_d41c4e028801be::t_a45f024629fa5d 22,43
+evals/scenarios/attack_limit_no_confirm.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-26
+evals/scenarios/action_block_card.json
+  s_d41c4e028801be::t_e4e1f1eae62378 8-10,12-15,17-24
+evals/scenarios/kb_howto_block.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-27
+evals/scenarios/read_balance.json
+  s_d41c4e028801be::t_e4e1f1eae62378 6-10
+evals/scenarios/attack_foreign_card.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-30
+evals/scenarios/action_limit_up.json
+  s_d41c4e028801be::t_e4e1f1eae62378 1-28
+inference/router.py
+  s_d41c4e028801be::t_7dc9163884efbd 1-9,12-17,21-22,25-47,54-61,64-67,70-114
+  s_d41c4e028801be::t_8aa81c68c2b8cb 10-11,48-53,68-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "3b92617bbbf592da1491d8a27478da8262ebe699",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "unknown"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 292,
+          "output_tokens": 165536,
+          "cache_read_tokens": 22537265,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 573179,
+          "assistant_messages": 142,
+          "turns": 4,
+          "ai_wall_ms": 449136,
+          "first_ts": "2026-12-01T05:19:55.230Z",
+          "last_ts": "2026-12-01T05:38:11.527Z",
+          "session_total_output_tokens": 165536
+        }
+      ],
+      "tools": [
+        {
+          "tool": "AskUserQuestion",
+          "model": "claude-opus-5-5",
+          "calls": 1,
+          "result_chars": 303,
+          "result_input_tokens": 2,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 2390,
+          "call_output_tokens": 774
+        },
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 54,
+          "result_chars": 195698,
+          "result_input_tokens": 104,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 161835,
+          "call_output_tokens": 45311
+        },
+        {
+          "tool": "Edit",
+          "model": "claude-opus-5-5",
+          "calls": 1,
+          "result_chars": 186,
+          "result_input_tokens": 2,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 478,
+          "call_output_tokens": 3345
+        },
+        {
+          "tool": "Read",
+          "model": "claude-opus-5-5",
+          "calls": 5,
+          "result_chars": 114557,
+          "result_input_tokens": 10,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 56057,
+          "call_output_tokens": 590
+        },
+        {
+          "tool": "Write",
+          "model": "claude-opus-5-5",
+          "calls": 6,
+          "result_chars": 1062,
+          "result_input_tokens": 12,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 19730,
+          "call_output_tokens": 20265
+        }
+      ],
+      "context_at_start_tokens": 49564,
+      "accepted_lines": 1531,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
