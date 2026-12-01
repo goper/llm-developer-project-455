@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T11:42:17",
+  "git_rev": "05646ee",
+  "battery_version": "58def964ee66",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-2-contracts",
+  "notes": "iter-2: контракт-промпты + сужение инструментов (одна ручка)",
+  "run": "2026-12-01_1142_iter-2-contracts"
+}
