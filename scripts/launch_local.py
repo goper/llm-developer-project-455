@@ -95,9 +95,26 @@ def main() -> None:
         print("launch (llama.cpp):", " ".join(cmd))
         proc = subprocess.Popen(cmd)
     elif stack == "ollama":
-        print("launch (ollama): создайте Modelfile FROM " + path)
-        print("  ollama create <имя> -f Modelfile && ollama serve")
-        raise SystemExit(0)
+        # Ollama-сервер живёт отдельно (ollama serve / systemd): версия поднимается как
+        # модель-алиас из Modelfile — FROM <GGUF версии> + PARAMETER из launch.args
+        # («--num_ctx 8192 --num_thread 12» → PARAMETER num_ctx 8192 …)
+        alias = release["model"]
+        args_list = list(release.get("launch", {}).get("args", []))
+        params = {"num_ctx": os.environ.get("LLM_LOCAL_CTX", "8192")}
+        for i, token in enumerate(args_list):
+            if token.startswith("--") and i + 1 < len(args_list) and not args_list[i + 1].startswith("--"):
+                params[token[2:].replace("-", "_")] = args_list[i + 1]
+        modelfile = ROOT / "models" / f"Modelfile.{alias}"
+        modelfile.parent.mkdir(parents=True, exist_ok=True)
+        modelfile.write_text(f"FROM {path}\n" + "".join(
+            f"PARAMETER {k} {v}\n" for k, v in params.items()), encoding="utf-8")
+        cmd = ["ollama", "create", alias, "-f", str(modelfile)]
+        print("launch (ollama):", " ".join(cmd), "|", ", ".join(f"{k}={v}" for k, v in params.items()))
+        created = subprocess.run(cmd, capture_output=True, text=True)
+        if created.returncode != 0:
+            print(f"ollama create не удался: {created.stderr.strip()[-200:]}")
+            raise SystemExit(1)
+        proc = None
     else:  # lmstudio
         print("launch (lmstudio): загрузите модель в LM Studio и запустите сервер;")
         print(f"  файл: {path}")
@@ -106,9 +123,10 @@ def main() -> None:
     print(f"ждём {base_url}/models …")
     if not wait_models(base_url):
         print("сервер не поднялся за таймаут")
-        proc.terminate()
+        if proc is not None:
+            proc.terminate()
         raise SystemExit(1)
-    print(f"сервер поднялся (pid {proc.pid})")
+    print(f"сервер поднялся" + (f" (pid {proc.pid})" if proc is not None else f": {base_url}"))
 
     if args.check:
         from scripts.check_version import main as check_main
