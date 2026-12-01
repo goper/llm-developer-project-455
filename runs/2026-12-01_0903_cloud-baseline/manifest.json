@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T09:03:51",
+  "git_rev": "c9f7fe7",
+  "battery_version": "d983e38f0cbb",
+  "provider": {
+    "name": "cloud",
+    "model": "gpt-5.5"
+  },
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud",
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "cloud-baseline",
+  "notes": "облачный baseline: gpt-5.5 через NitroRouter, LLM_PROVIDER_ORDER=cloud,local",
+  "run": "2026-12-01_0903_cloud-baseline"
+}

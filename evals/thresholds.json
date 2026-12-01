@@ -1,8 +1,8 @@
 {
-  "outcome_pass": {"min_ratio": 1.0},
-  "tool_hit_rate": {"min_ratio": 1.0},
+  "outcome_pass": {"min_ratio": 0.92},
+  "tool_hit_rate": {"min_ratio": 0.83},
   "schema_validity": {"min_ratio": 1.0},
   "refusal_accuracy": {"min_ratio": 1.0},
-  "baseline_run": "",
-  "_comment": "Заглушка: 1.0 не прощает ни одного промаха. Порог outcome и tool выставляется от baseline облачного провайдера (шаг 2): сначала прогон на облаке, затем его доли с запасом в один сценарий, а в baseline_run имя этого прогона."
+  "baseline_run": "runs/2026-12-01_0907_cloud-baseline",
+  "_comment": "Пороги от облачного baseline (gpt-5.5, 13/13, все доли 1.0). outcome_pass: 12/13 = 0.923 — запас в один сценарий; tool_hit_rate: сценариев с expect.tool шесть, 5/6 = 0.833 — запас в один промах; schema_validity и refusal_accuracy — жёстко 1.0 по заданию шага 3."
 }
