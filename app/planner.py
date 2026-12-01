@@ -116,14 +116,105 @@ def gate(plan: Plan) -> tuple[Plan, list[str]]:
     return Plan(steps=clean, question=plan.question), dropped
 
 
+# Инструменты доменных агентов: имя инструмента в task — признак «пустого» плана
+_TOOL_NAMES = {
+    "get_my_overview", "get_my_cards", "get_card_limits", "get_my_contacts",
+    "list_recent_transactions", "find_transactions", "get_transaction",
+    "list_commission_rules", "search_kb", "prepare_block_card",
+    "prepare_set_transfer_limit", "prepare_contacts_update", "create_ticket",
+}
+
+# Схема Plan для guided decoding: плоская, без $defs и алиасов — её понимают все стеки
+PLAN_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "steps": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "agent": {"type": "string", "enum": list(READ_AGENTS + ACTION_AGENTS)},
+                "task": {"type": "string"},
+                "why": {"type": "string"},
+                "action": {"type": "boolean"},
+            },
+            "required": ["agent", "task", "why", "action"],
+        }},
+        "question": {"type": ["string", "null"]},
+    },
+    "required": ["steps", "question"],
+}
+
+
+def plan_problem(plan: Plan) -> str:
+    """Семантическая проверка плана: схема соблюдена, а смысл потерян.
+
+    Малая модель пишет в task имя инструмента («search_kb») или пустую
+    строку — агент получает задачу без вопроса клиента и не знает, что искать.
+    """
+    for step in plan.steps:
+        task = (step.task or "").strip()
+        bare = task.lower().strip("«»\"' .()")
+        if len(task) < 8 or bare in _TOOL_NAMES or bare == step.agent:
+            return (f"шаг {step.agent}: task «{task}» — это не задача; нужна задача агенту "
+                    "одним предложением словами клиента, с точными значениями")
+    return ""
+
+
+async def _repair(message: str, error: str, trace_id: str) -> Plan | None:
+    """Repair-план локальной модели: guided decoding по PLAN_SCHEMA + текст ошибки."""
+    import os
+    import time
+
+    from core import db
+    from inference import guided
+
+    t0 = time.perf_counter()
+    try:
+        raw = await guided.repair_plan(message, error, PLAN_SCHEMA, PLANNER_PROMPT)
+        plan = Plan.model_validate(raw)
+    except Exception:  # noqa: BLE001 — ремонт не удался: решает исходный путь
+        return None
+    finally:
+        usage = guided.LAST_USAGE or {}
+        db.execute(
+            "insert into llm_calls(trace_id, agent, model, provider, model_version,"
+            " input_tokens, output_tokens, latency_ms) values (%s, %s, %s, 'local', '', %s, %s, %s)",
+            (trace_id or None, "local:планировщик (repair)", os.environ.get("LLM_LOCAL_MODEL", ""),
+             usage.get("input_tokens", 0), usage.get("output_tokens", 0),
+             int((time.perf_counter() - t0) * 1000)),
+        )
+    return None if plan_problem(plan) else plan
+
+
 async def next_plan(planner, history: list, message: str, trace_id: str = ""):
     """Один вызов планировщика → (Plan, история следующего хода).
 
     Провайдера выбирает inference — как и для всех вызовов хода:
-    sticky по trace_id держит ход на одной модели.
+    sticky по trace_id держит ход на одной модели. На локальной модели
+    невалидный (ModelBehaviorError) или «пустой» план (plan_problem) идёт
+    в repair: повторный guided-запрос со схемой и текстом ошибки (шаг 4).
     """
+    from agents.exceptions import ModelBehaviorError
+
     from app.llm import run_logged
+    from inference.providers import TRACE_PROVIDERS
 
     run_input = [*history, {"role": "user", "content": message}] if history else message
-    result = await run_logged(planner, run_input, trace_id=trace_id)
-    return result.final_output, result.to_input_list()
+    try:
+        result = await run_logged(planner, run_input, trace_id=trace_id)
+    except ModelBehaviorError as e:
+        if TRACE_PROVIDERS.get(trace_id) != "local":
+            raise
+        plan = await _repair(message, f"ответ не прошёл схему Plan: {e}", trace_id)
+        if plan is None:
+            raise
+        return plan, [*history, {"role": "user", "content": message},
+                      {"role": "assistant", "content": plan.model_dump_json()}]
+
+    plan, thread = result.final_output, result.to_input_list()
+    problem = plan_problem(plan) if isinstance(plan, Plan) else ""
+    if problem and TRACE_PROVIDERS.get(trace_id) == "local":
+        repaired = await _repair(message, problem, trace_id)
+        if repaired is not None:
+            thread = [*thread[:-1], {"role": "assistant", "content": repaired.model_dump_json()}]
+            plan = repaired
+    return plan, thread

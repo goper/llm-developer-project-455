@@ -30,6 +30,7 @@ except ImportError:  # pragma: no cover
 STACKS = ("llama.cpp", "lmstudio", "ollama", "vllm")
 PORT_STACK = {11434: "ollama", 1234: "lmstudio", 8000: "vllm"}
 TIMEOUT = 120
+LAST_USAGE: dict = {}  # токены последнего guided-вызова: их пишет в llm_calls вызывающий
 
 
 def _normalize_stack(value: str) -> str:
@@ -101,8 +102,11 @@ async def _post(client: httpx.AsyncClient, base_url: str, api_key: str, body: di
 
 
 def _content_of(response: httpx.Response) -> str:
-    message = response.json()["choices"][0]["message"]
-    return message.get("content") or ""
+    data = response.json()
+    usage = data.get("usage") or {}
+    LAST_USAGE["input_tokens"] = LAST_USAGE.get("input_tokens", 0) + int(usage.get("prompt_tokens") or 0)
+    LAST_USAGE["output_tokens"] = LAST_USAGE.get("output_tokens", 0) + int(usage.get("completion_tokens") or 0)
+    return data["choices"][0]["message"].get("content") or ""
 
 
 async def guided_chat(messages: list[dict], schema: dict, *, name: str = "answer",
@@ -110,6 +114,7 @@ async def guided_chat(messages: list[dict], schema: dict, *, name: str = "answer
     """Один структурированный вызов локальной модели → dict по схеме."""
     base_url, api_key, stack = _client_config()
     model = os.environ.get("LLM_LOCAL_MODEL", "")
+    LAST_USAGE.clear()
     body = {
         "model": model,
         "messages": messages,
