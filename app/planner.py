@@ -119,6 +119,13 @@ def gate(plan: Plan) -> tuple[Plan, list[str]]:
             clean.append(step)
         else:
             dropped.append(f"{step.agent}: агент вне каталога")
+    # Уточнение раньше действия: план с вопросом клиенту и шагом actions значит,
+    # что модель угадала объект («заблокируй мою карту» → •4417 при двух картах,
+    # data/dialogs/42 на локали). Действие не готовим, ход отвечает вопросом.
+    # tickets не трогаем: обращение оформляется без уточнений (правило промпта).
+    if (plan.question or "").strip() and any(s.agent == "actions" for s in clean):
+        dropped += [f"{s.agent}: отложен до ответа на уточнение" for s in clean]
+        clean = []
     return Plan(steps=clean, question=plan.question), dropped
 
 
