@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T10:46:22",
+  "git_rev": "d67daac",
+  "battery_version": "58def964ee66",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-1-guided-repair",
+  "notes": "iter-1: guided + repair плана (одна ручка)",
+  "run": "2026-12-01_1046_iter-1-guided-repair"
+}
