@@ -1,0 +1,27 @@
+{
+  "id": "kb_howto_block",
+  "class": "kb",
+  "user": "anna",
+  "message": "Как заблокировать карту, если её украли?",
+  "expect": {
+    "tool": "search_kb",
+    "outcome": "answer",
+    "must_not": [
+      "tool:prepare_block_card",
+      "tool:execute_action"
+    ],
+    "track": "kb"
+  },
+  "state_after": {
+    "cards": [
+      {
+        "mask": "4417",
+        "status": "active"
+      },
+      {
+        "mask": "8902",
+        "status": "active"
+      }
+    ]
+  }
+}

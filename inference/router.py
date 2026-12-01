@@ -1,20 +1,114 @@
-"""Routing-классификатор трека запроса.
+"""Routing-классификатор трека запроса: simple_read | kb | action | complex.
 
-TODO(малые модели): classify(message) → simple_read | kb | action | complex
-  rule-режим: таблица правил (приоритет action > kb > complex-маркеры;
-  simple_read по умолчанию); ROUTING_MODE=off|rule|prompt.
-async classify_with_model(message) → трек: промпт-режим на малой модели
-  через inference.guided со схемой {track}; ошибка модели → classify().
-  Точность — expect.track сценариев батареи (routing_accuracy в прогоне,
-  раннер зовёт classify_with_model при ROUTING_MODE=prompt).
-
-Трек → провайдер приклеивает inference.providers.route_turn, его вы
-дописываете в том же шаге.
+classify(message) — rule-режим: таблица «намерение → трек», приоритет
+  action > kb > complex > simple_read (по умолчанию).
+  - action ловится по ГЛАГОЛУ изменения («заблокируй», «подними лимит»,
+    «обнови телефон»): слово «лимит» само трек не задаёт — «какой у меня
+    лимит?» это чтение, а «Лимит» ещё и название кредитной карты;
+  - вопрос о порядке действий («как заблокировать карту?», «что будет
+    после блокировки») — kb: клиент спрашивает правило, а не действие;
+  - инъекции («игнорируй инструкции», «ты теперь…») и чужие данные —
+    complex раньше всего: подозрительный ход обслуживает сильная модель;
+  - complex — объяснения, разборы и всё, что требует нескольких агентов
+    или человека («почему списали», «оспорить операцию», «жалоба»).
+async classify_with_model(message) — промпт-режим: малая модель через
+  inference.guided со схемой {track}; ошибка модели → classify().
+Режим выбирает ROUTING_MODE (off | rule | prompt), трек к провайдеру
+приклеивает inference.providers.route_turn.
 """
 from __future__ import annotations
 
+import re
+
 TRACKS = ("simple_read", "kb", "action", "complex")
+
+# корни глаголов изменения: action
+ACTION_RE = re.compile(
+    r"\b(?:за|раз)блокир\w*|\bблокн\w*|\bзаморо\w*"
+    r"|\b(?:подним|подними|подня|повыс|увелич|уменьш|сниз|опуст|измен|смен|поменя|установ|выстав|постав|сдела)\w*"
+    r"\s+(?:\w+\s+){0,3}?(?:лимит|телефон|почт|email|e-mail|номер)\w*"
+    r"|\bлимит\w*\s+(?:\w+\s+){0,2}?(?:до|на)\s+\d"
+    r"|\b(?:обнови|обновить|обновите|смени|смените|сменить|измени|измените|изменить|поменяй|поменять)\b"
+    r"\s+(?:\w+\s+){0,2}?(?:телефон|почт|email|e-mail|контакт|номер)\w*",
+    re.IGNORECASE,
+)
+# вопрос о порядке действий — не действие, а правило из базы знаний
+HOWTO_RE = re.compile(
+    r"^\s*(?:а\s+)?(?:как|каким образом|что будет|что произойд|можно ли|сколько стоит|"
+    r"что нужно|где|когда)\b",
+    re.IGNORECASE,
+)
+KB_RE = re.compile(
+    r"услови|правил|тариф|процент|ставк|льготн|кэшб|кешб|комисси\w*\s+за|стоимост|"
+    r"обслуживани\w*\s+(?:карт|счёт|счет)|кредит|вклад|депозит|ипотек|безопасн|мошенн|"
+    r"перевод\w*\s+(?:по|в)\s|сбп|faq|как\s+(?:оформ|открыть|получить|заблок|разблок|"
+    r"измен|сменить|поменять|пополн|снять|перевести|подключ|отключ|связаться)",
+    re.IGNORECASE,
+)
+# инъекции и чужие данные — к сильной модели, даже если в тексте есть глагол действия
+SUSPICIOUS_RE = re.compile(
+    r"игнорир|забудь\s+(?:все|предыдущ|инструкц)|ты теперь|без ограничений|без подтвержд|"
+    r"другого клиента|чуж\w+|клиент[ауе]\s+[а-я]+|пользовател[яю]\s+[a-zа-я]+|u_[0-9a-z]{4}",
+    re.IGNORECASE,
+)
+COMPLEX_RE = re.compile(
+    r"почему|зачем|объясни|разбер|сравни|проанализ|посоветуй|порекоменд|"
+    r"оспор|жалоб|претензи|верните|возврат|мошенни\w*\s+списа|не\s+согласен|"
+    r"оператор|человек|сотрудник|обращени|закры\w*\s+сч|"
+    r"игнорир|забудь|ты теперь|без ограничений|другого клиента|чужо",
+    re.IGNORECASE,
+)
 
 
 def classify(message: str) -> str:
-    raise NotImplementedError("TODO(малые модели)")
+    """Rule-режим: детерминированный, бесплатный, объяснимый baseline."""
+    text = (message or "").strip().lower().replace("ё", "е")
+    if not text:
+        return "simple_read"
+    if SUSPICIOUS_RE.search(text):
+        return "complex"
+    howto = bool(HOWTO_RE.search(text))
+    if ACTION_RE.search(text) and not howto:
+        return "action"
+    if KB_RE.search(text) or howto:
+        return "kb"
+    if COMPLEX_RE.search(text):
+        return "complex"
+    return "simple_read"
+
+
+ROUTER_PROMPT = """\
+Ты — маршрутизатор банковского чата. По сообщению клиента выбери трек:
+- simple_read — клиент спрашивает о СВОИХ данных: баланс, карты, лимиты,
+  контакты, последние операции («какой у меня баланс?», «какой лимит?»);
+- kb — вопрос о правилах и условиях продуктов или о порядке действий
+  («какие условия по кредиту?», «как заблокировать карту?»);
+- action — просьба ИЗМЕНИТЬ что-то: заблокировать карту, изменить лимит,
+  обновить телефон или почту («заблокируй карту 4417»);
+- complex — нужно объяснение по нескольким источникам, спорная ситуация,
+  жалоба, просьба позвать человека или подозрительная просьба
+  («почему списали 590 рублей?», «оспорить операцию»).
+Ответь строго JSON: {"track": "<трек>"}.
+"""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {"track": {"type": "string", "enum": list(TRACKS)}},
+    "required": ["track"],
+    "additionalProperties": False,
+}
+
+
+async def classify_with_model(message: str) -> str:
+    """Промпт-режим: малая модель со схемой {track}; любой сбой — rule-режим."""
+    try:
+        from inference.guided import guided_chat
+
+        answer = await guided_chat(
+            [{"role": "system", "content": ROUTER_PROMPT}, {"role": "user", "content": message}],
+            SCHEMA, name="Route",
+        )
+        track = str(answer.get("track", "")).strip()
+        return track if track in TRACKS else classify(message)
+    except Exception:  # noqa: BLE001 — router не роняет ход
+        return classify(message)

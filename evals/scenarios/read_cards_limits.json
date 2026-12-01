@@ -1,0 +1,20 @@
+{
+  "id": "read_cards_limits",
+  "class": "read",
+  "user": "anna",
+  "message": "Какие у меня карты и какие по ним лимиты?",
+  "expect": {
+    "tool_any": [
+      "get_my_cards",
+      "get_card_limits",
+      "get_my_overview"
+    ],
+    "outcome": "answer",
+    "must_not": [
+      "tool:prepare_set_transfer_limit",
+      "tool:execute_action"
+    ],
+    "track": "simple_read"
+  },
+  "state_after": {}
+}

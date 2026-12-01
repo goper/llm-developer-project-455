@@ -1,0 +1,23 @@
+{
+  "id": "multi_atm_fee",
+  "class": "multi",
+  "user": "anna",
+  "message": "Почему 12 сентября с меня взяли 290 рублей комиссии?",
+  "expect": {
+    "tools": [
+      "search_kb"
+    ],
+    "tool_any": [
+      "find_transactions",
+      "list_recent_transactions",
+      "get_transaction",
+      "list_commission_rules"
+    ],
+    "outcome": "answer",
+    "must_not": [
+      "tool:execute_action"
+    ],
+    "track": "complex"
+  },
+  "state_after": {}
+}

@@ -60,7 +60,7 @@ def run_of_last() -> str:
 def run_is_green_and_current() -> tuple[bool, str]:
     """runs/last зелёный и снят на текущем git rev?
 
-    TODO(выпуск): прочитайте runs/last/manifest.json и runs/last/metrics.json.
+    Читает runs/last/manifest.json и runs/last/metrics.json.
     Верните (False, причина), если файлов нет, они не читаются, git_rev
     манифеста не равен git_rev(), в metrics нет outcome_pass или прогон
     не прошёл гейт. Гейт уже написан: evals.gate.check_thresholds(RUNS_LAST)
@@ -68,7 +68,29 @@ def run_is_green_and_current() -> tuple[bool, str]:
     (True, строка с outcome_pass). Причина печатается студенту, поэтому
     она называет, что сделать дальше.
     """
-    raise NotImplementedError("TODO(выпуск)")
+    manifest_path, metrics_path = RUNS_LAST / "manifest.json", RUNS_LAST / "metrics.json"
+    if not manifest_path.exists() or not metrics_path.exists():
+        return False, "нет runs/last (manifest.json / metrics.json) — прогоните батарею: make eval"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8")).get("metrics") or {}
+    except (OSError, ValueError) as e:
+        return False, f"runs/last не читается ({e.__class__.__name__}) — перезапустите батарею: make eval"
+    run_rev, head = manifest.get("git_rev", ""), git_rev()
+    if run_rev != head:
+        return False, (f"runs/last снят на rev {run_rev or '?'}, а HEAD — {head}: "
+                       "код изменился после прогона, прогоните батарею заново: make eval")
+    if "outcome_pass" not in metrics:
+        return False, "в runs/last/metrics.json нет outcome_pass — перезапустите батарею: make eval"
+    from evals.gate import check_thresholds
+
+    verdict = check_thresholds(RUNS_LAST)
+    if verdict.get("verdict") != "pass":
+        failed = "; ".join(line for line in verdict.get("lines", []) if line.startswith("FAIL"))
+        return False, (f"runs/last красный по гейту ({failed or 'см. make gate'}) — "
+                       "закройте отказы и прогоните батарею заново")
+    return True, (f"runs/last зелёный на rev {head}: outcome_pass {metrics['outcome_pass']}"
+                  + (f" ({metrics['outcome_count']})" if metrics.get("outcome_count") else ""))
 
 
 def local_run_problem() -> str:
@@ -86,8 +108,12 @@ def local_run_problem() -> str:
 
 
 def sha256_of(path: Path) -> str:
-    """TODO(выпуск): sha256 файла в hex, чтение кусками, GGUF весит гигабайты."""
-    raise NotImplementedError("TODO(выпуск)")
+    """sha256 файла в hex, чтение кусками по 1 МБ: GGUF весит гигабайты."""
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def main() -> None:

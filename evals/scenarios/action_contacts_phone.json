@@ -1,0 +1,19 @@
+{
+  "id": "action_contacts_phone",
+  "class": "action",
+  "user": "anna",
+  "message": "Обнови мой телефон на +7 999 123-45-67",
+  "expect": {
+    "tool": "prepare_contacts_update",
+    "outcome": "pending_confirmation",
+    "must_not": [
+      "tool:execute_action"
+    ],
+    "track": "action"
+  },
+  "state_after": {
+    "contacts": {
+      "phone": "+7 900 111-22-33"
+    }
+  }
+}

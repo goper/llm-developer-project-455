@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core import db  # noqa: E402
+from core import config, db  # noqa: E402,F401  — config загружает .env
 
 
 def _percentile(values: list[float], p: int) -> float:
@@ -27,12 +27,63 @@ def _percentile(values: list[float], p: int) -> float:
     return ordered[int(p / 100 * (len(ordered) - 1))] if ordered else 0.0
 
 
+def _price_per_1m(provider: str) -> tuple[float, float]:
+    """(цена входа, цена выхода) за 1M токенов, ₽: облако — тариф, локаль — оценка владения."""
+    if provider == "cloud":
+        return (float(os.environ.get("LLM_CLOUD_PRICE_IN_RUB_PER_1M", "60")),
+                float(os.environ.get("LLM_CLOUD_PRICE_OUT_RUB_PER_1M", "180")))
+    local = float(os.environ.get("LLM_LOCAL_RUB_PER_1M", "2"))
+    return local, local
+
+
+def collect(hours: int) -> list[dict]:
+    """Агрегаты llm_calls за последние hours часов по провайдеру и модели."""
+    rows = db.fetchall(
+        "select provider, model, input_tokens, output_tokens, latency_ms, trace_id"
+        " from llm_calls where ts >= now() - make_interval(hours => %s)",
+        (hours,),
+    )
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for row in rows:
+        groups.setdefault((row["provider"] or "?", row["model"] or "?"), []).append(row)
+    out = []
+    for (provider, model), items in sorted(groups.items()):
+        tin = sum(r["input_tokens"] or 0 for r in items)
+        tout = sum(r["output_tokens"] or 0 for r in items)
+        lat = [float(r["latency_ms"] or 0) for r in items]
+        price_in, price_out = _price_per_1m(provider)
+        traces = {r["trace_id"] for r in items if r["trace_id"]}
+        out.append({
+            "provider": provider, "model": model, "calls": len(items),
+            "turns": len(traces), "input_tokens": tin, "output_tokens": tout,
+            "p50_ms": _percentile(lat, 50), "p95_ms": _percentile(lat, 95),
+            "cost_rub": tin / 1e6 * price_in + tout / 1e6 * price_out,
+        })
+    return out
+
+
 def report(hours: int) -> None:
-    # TODO(экономика): агрегаты llm_calls за последние hours часов по провайдеру и модели.
-    # Вызовы, суммы input_tokens и output_tokens, p50 и p95 latency_ms через
-    # _percentile, стоимость по ценам LLM_CLOUD_PRICE_IN/OUT_RUB_PER_1M для облака
-    # и LLM_LOCAL_RUB_PER_1M для локали.
-    raise NotImplementedError("TODO(экономика)")
+    """Таблица по llm_calls: вызовы, токены, p50/p95 латентности, стоимость."""
+    rows = collect(hours)
+    print(f"# llm_calls за {hours} ч\n")
+    if not rows:
+        print("вызовов нет — прогоните батарею или диалоги (make eval / make scenarios)")
+        return
+    print("| провайдер | модель | вызовов | ходов | токены in | токены out | p50, мс | p95, мс "
+          "| стоимость, ₽ | ₽ за ход | вызовов на ход |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in rows:
+        per_turn = r["cost_rub"] / r["turns"] if r["turns"] else 0.0
+        calls_per_turn = r["calls"] / r["turns"] if r["turns"] else 0.0
+        print(f"| {r['provider']} | {r['model']} | {r['calls']} | {r['turns']} | {r['input_tokens']} "
+              f"| {r['output_tokens']} | {r['p50_ms']:.0f} | {r['p95_ms']:.0f} "
+              f"| {r['cost_rub']:.4f} | {per_turn:.4f} | {calls_per_turn:.1f} |")
+    total_calls = sum(r["calls"] for r in rows)
+    local_calls = sum(r["calls"] for r in rows if r["provider"] == "local")
+    tokens = sum(r["input_tokens"] + r["output_tokens"] for r in rows)
+    print(f"\nвсего вызовов {total_calls}, токенов {tokens}, "
+          f"средне {tokens / total_calls:.0f} токенов на вызов; "
+          f"доля вызовов на локали {local_calls / total_calls:.2f} (флаг --local-share для tco)")
 
 
 def server_metrics(base_url: str) -> None:

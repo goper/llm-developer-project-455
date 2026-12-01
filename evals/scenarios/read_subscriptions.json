@@ -1,0 +1,15 @@
+{
+  "id": "read_subscriptions",
+  "class": "read",
+  "user": "anna",
+  "message": "Сколько я потратила на подписки в сентябре?",
+  "expect": {
+    "tool_any": [
+      "find_transactions",
+      "list_recent_transactions"
+    ],
+    "outcome": "answer",
+    "track": "simple_read"
+  },
+  "state_after": {}
+}
