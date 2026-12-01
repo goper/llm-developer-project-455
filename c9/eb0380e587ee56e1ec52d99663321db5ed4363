@@ -1,0 +1,67 @@
+runs/bench/q4-qwen3-4b-instruct-2clients.json
+  s_d41c4e028801be::t_ceec43143e66f0 1-49
+runs/2026-12-01_0903_cloud-baseline/report.md
+  s_d41c4e028801be::t_929599b51176dc 1-30
+runs/2026-12-01_0903_cloud-baseline/manifest.json
+  s_d41c4e028801be::t_929599b51176dc 1-23
+runs/2026-12-01_0903_cloud-baseline/metrics.json
+  s_d41c4e028801be::t_929599b51176dc 1-189
+runs/2026-12-01_0907_cloud-baseline/manifest.json
+  s_d41c4e028801be::t_172bacfb8ea8a8 1-23
+runs/2026-12-01_0907_cloud-baseline/report.md
+  s_d41c4e028801be::t_172bacfb8ea8a8 1-30
+runs/2026-12-01_0907_cloud-baseline/metrics.json
+  s_d41c4e028801be::t_172bacfb8ea8a8 1-183
+evals/thresholds.json
+  s_d41c4e028801be::t_3e0e89b59ee46d 2-3,6-7
+runs/bench/q4-qwen3-4b-instruct.json
+  s_d41c4e028801be::t_ceec43143e66f0 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "c9eb0380e587ee56e1ec52d99663321db5ed4363",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 12,
+          "output_tokens": 10689,
+          "cache_read_tokens": 2153175,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 18390,
+          "assistant_messages": 6,
+          "turns": 0,
+          "ai_wall_ms": 12312,
+          "first_ts": "2026-12-01T06:04:54.057Z",
+          "last_ts": "2026-12-01T06:08:02.930Z",
+          "skill": "claude-api",
+          "session_total_output_tokens": 251992
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 2,
+          "result_chars": 1596,
+          "result_input_tokens": 4,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 6130,
+          "call_output_tokens": 3563
+        }
+      ],
+      "accepted_lines": 572,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
