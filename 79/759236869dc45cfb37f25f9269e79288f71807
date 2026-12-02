@@ -1,0 +1,54 @@
+runs/2026-12-02_1442_mode-local_only/report.md
+  s_d41c4e028801be::t_f0935f38f130cf 1-30
+runs/2026-12-02_1442_mode-local_only/manifest.json
+  s_d41c4e028801be::t_f0935f38f130cf 1-23
+runs/2026-12-02_1442_mode-local_only/metrics.json
+  s_d41c4e028801be::t_f0935f38f130cf 1-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "79759236869dc45cfb37f25f9269e79288f71807",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 98,
+          "output_tokens": 19324,
+          "cache_read_tokens": 8571649,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 36911,
+          "assistant_messages": 45,
+          "turns": 2,
+          "ai_wall_ms": 91630,
+          "first_ts": "2026-12-02T11:03:37.807Z",
+          "last_ts": "2026-12-02T11:38:32.296Z",
+          "session_total_output_tokens": 644527
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 21,
+          "result_chars": 20190,
+          "result_input_tokens": 40,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 17427,
+          "call_output_tokens": 8269
+        }
+      ],
+      "accepted_lines": 236,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
