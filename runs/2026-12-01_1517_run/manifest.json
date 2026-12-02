@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01T15:17:50",
+  "git_rev": "3e44ae4",
+  "battery_version": "baf904b3eab9",
+  "provider": {
+    "name": "cloud",
+    "model": "gpt-5.5"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud",
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "v0.1",
+  "label": "run",
+  "notes": "",
+  "run": "2026-12-01_1517_run"
+}

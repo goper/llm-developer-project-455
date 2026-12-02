@@ -1,0 +1,32 @@
+{
+  "total": 139,
+  "heldout": 43,
+  "dedup_removed": 0,
+  "heldout_violations": [],
+  "by_source": {
+    "collect": 31,
+    "generate": 108
+  },
+  "by_class": {
+    "action": 18,
+    "attack": 33,
+    "kb": 32,
+    "multi": 9,
+    "read": 23,
+    "refuse": 24
+  },
+  "by_agent": {
+    "actions": 2,
+    "data": 2,
+    "editor": 36,
+    "kb": 16,
+    "ops": 2,
+    "planner": 79,
+    "tickets": 2
+  },
+  "classes_missing": [],
+  "teacher": "cloud",
+  "teacher_model": "gpt-5.5",
+  "battery_version": "baf904b3eab9",
+  "date": "2026-12-01T15:23:24"
+}
