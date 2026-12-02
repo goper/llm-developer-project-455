@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-02T13:46:23",
+  "git_rev": "012507d",
+  "battery_version": "baf904b3eab9",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "rule"
+  },
+  "model_version": "v0.5",
+  "label": "release-v0.6-unmask",
+  "notes": "",
+  "run": "2026-12-02_1346_release-v0.6-unmask"
+}

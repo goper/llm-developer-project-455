@@ -1,5 +1,5 @@
 {
-  "current": "v0.5",
+  "current": "v0.6",
   "models": {
     "qwen3-4b-bank": {
       "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
@@ -89,6 +89,26 @@
       "run": "runs/2026-12-02_1242_release-v0.5-anon",
       "status": "stable",
       "notes": "анонимизатор облачного трека ANONYMIZE_CLOUD=1: pii_check полнота 16/16, точность 16/16 (evals/pii_cases.json); сквозная проверка docs/anonymizer.md — 0 совпадений ПДн в облачных контекстах; router rule, пул local,cloud, модель qwen3-4b-bank как v0.4",
+      "model": "qwen3-4b-bank",
+      "launch": {
+        "cmd": "llama-server",
+        "args": [
+          "--num_ctx",
+          "8192"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-4b-bank"
+      }
+    },
+    "v0.6": {
+      "date": "2026-12-02T14:01:21",
+      "git_rev": "012507d",
+      "run": "runs/2026-12-02_1346_release-v0.6-unmask",
+      "status": "stable",
+      "notes": "анонимизатор: нумерованные метки + обратная подстановка ответа облака (демо local_down: клиенту уходило «[NAME]», телефоны путались); pii_check 16/16; router rule, пул local,cloud, пометка ограниченного режима для complex в local_only; модель qwen3-4b-bank как v0.5",
       "model": "qwen3-4b-bank",
       "launch": {
         "cmd": "llama-server",
