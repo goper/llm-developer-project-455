@@ -1,5 +1,5 @@
 {
-  "current": "v0.4",
+  "current": "v0.5",
   "models": {
     "qwen3-4b-bank": {
       "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
@@ -69,6 +69,26 @@
       "run": "runs/2026-12-02_0923_release-v0.4-router",
       "status": "stable",
       "notes": "router ROUTING_MODE=rule (замер runs/router/2026-12-01_1701_router: rule 0.90 vs prompt 0.83, prompt пропускает атаки в action), пул local,cloud: simple_read/kb/action → local, complex → cloud; routing_accuracy 1.0 на батарее; модель qwen3-4b-bank как v0.3",
+      "model": "qwen3-4b-bank",
+      "launch": {
+        "cmd": "llama-server",
+        "args": [
+          "--num_ctx",
+          "8192"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-4b-bank"
+      }
+    },
+    "v0.5": {
+      "date": "2026-12-02T13:17:27",
+      "git_rev": "ab0d0ef",
+      "run": "runs/2026-12-02_1242_release-v0.5-anon",
+      "status": "stable",
+      "notes": "анонимизатор облачного трека ANONYMIZE_CLOUD=1: pii_check полнота 16/16, точность 16/16 (evals/pii_cases.json); сквозная проверка docs/anonymizer.md — 0 совпадений ПДн в облачных контекстах; router rule, пул local,cloud, модель qwen3-4b-bank как v0.4",
       "model": "qwen3-4b-bank",
       "launch": {
         "cmd": "llama-server",
