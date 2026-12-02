@@ -124,6 +124,9 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
 
     if fresh:
         await emit({"type": "card", "pending_id": fresh.pending_id, "card": fresh.public_view(ttl_sec=120)})
+    notice = _mode_notice(session)
+    if notice:
+        reply_text = f"{notice}\n\n{reply_text}"
     await emit({
         "type": "reply",
         "text": reply_text,
@@ -143,6 +146,23 @@ def _task_for(step, message: str) -> str:
         return (f"{step.task}\n\nСообщение клиента дословно (значения аргументов бери "
                 f"отсюда, символ в символ): {message}")
     return step.task
+
+
+def _mode_notice(session: Session) -> str:
+    """Пометка режима для клиента: local_only + трек complex — «ограниченный режим».
+
+    Штатный маршрут и cloud_only — пустая строка; сбой проверки не роняет ход.
+    """
+    try:
+        from inference import degrade
+        from inference.providers import PROVIDERS, TRACE_TRACKS
+
+        track = TRACE_TRACKS.get(session.trace_id, "")
+        if track != "complex":
+            return ""
+        return degrade.notice_for(degrade.check(PROVIDERS)["mode"], track)
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 async def _degrade_turn(session: Session, message: str, emit: Emit, error: str) -> None:
