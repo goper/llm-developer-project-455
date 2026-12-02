@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-02T09:23:44",
+  "git_rev": "20c97b6",
+  "battery_version": "baf904b3eab9",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-4b-bank"
+  },
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "rule"
+  },
+  "model_version": "",
+  "label": "release-v0.4-router",
+  "notes": "",
+  "run": "2026-12-02_0923_release-v0.4-router"
+}

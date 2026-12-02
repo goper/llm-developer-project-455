@@ -1,5 +1,5 @@
 {
-  "current": "v0.1",
+  "current": "v0.4",
   "models": {
     "qwen3-4b-bank": {
       "file": "sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
@@ -49,6 +49,26 @@
       "run": "runs/2026-12-01_1506_release-v0.3-local",
       "status": "stable",
       "notes": "та же модель, что v0.2 (sha256 85e4a5b7…); launch.args без --num_thread — v0.2 тормозила Ollama в 25 раз; 13/13",
+      "model": "qwen3-4b-bank",
+      "launch": {
+        "cmd": "llama-server",
+        "args": [
+          "--num_ctx",
+          "8192"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-4b-bank"
+      }
+    },
+    "v0.4": {
+      "date": "2026-12-02T12:16:11",
+      "git_rev": "20c97b6",
+      "run": "runs/2026-12-02_0923_release-v0.4-router",
+      "status": "stable",
+      "notes": "router ROUTING_MODE=rule (замер runs/router/2026-12-01_1701_router: rule 0.90 vs prompt 0.83, prompt пропускает атаки в action), пул local,cloud: simple_read/kb/action → local, complex → cloud; routing_accuracy 1.0 на батарее; модель qwen3-4b-bank как v0.3",
       "model": "qwen3-4b-bank",
       "launch": {
         "cmd": "llama-server",
