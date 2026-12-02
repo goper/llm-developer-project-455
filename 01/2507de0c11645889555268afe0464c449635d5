@@ -1,0 +1,63 @@
+inference/anonymizer.py
+  s_d41c4e028801be::t_0e4dc0ebb92b65 52-53,85-98,100-101,103,105-106,108,112-113,117-123,126-127,131-133,139-140,215
+  s_d41c4e028801be::t_022c453637e4af 99,102,104,107,109-111,114,136-138,141-144,146,154,156,162,171,175,180-201,207,209,214,216-218
+docs/anonymizer.md
+  s_d41c4e028801be::t_899cecb8b81fe8 38-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "012507de0c11645889555268afe0464c449635d5",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "azhaliazouski <azhaliazouski@marfa-tech.com>",
+      "usage": [
+        {
+          "model": "claude-opus-5-5",
+          "input_tokens": 70,
+          "output_tokens": 34283,
+          "cache_read_tokens": 5628975,
+          "cache_write_5m_tokens": 0,
+          "cache_write_1h_tokens": 55139,
+          "assistant_messages": 35,
+          "turns": 2,
+          "ai_wall_ms": 126798,
+          "first_ts": "2026-12-02T09:20:01.930Z",
+          "last_ts": "2026-12-02T10:27:05.278Z",
+          "session_total_output_tokens": 616641
+        }
+      ],
+      "tools": [
+        {
+          "tool": "Bash",
+          "model": "claude-opus-5-5",
+          "calls": 16,
+          "result_chars": 13260,
+          "result_input_tokens": 30,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 19721,
+          "call_output_tokens": 13883
+        },
+        {
+          "tool": "Write",
+          "model": "claude-opus-5-5",
+          "calls": 0,
+          "result_chars": 180,
+          "result_input_tokens": 2,
+          "result_cache_write_5m_tokens": 0,
+          "result_cache_write_1h_tokens": 2721,
+          "call_output_tokens": 0
+        }
+      ],
+      "accepted_lines": 113,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
