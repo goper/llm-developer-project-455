@@ -46,6 +46,11 @@ INITIALS_RE = re.compile(
     r"\b[А-ЯЁ][а-яё]+(?:ов|ев|ин|ын|ский|цкий|ова|ева|ина|ына|ская|цкая)\s+[А-ЯЁ]\.\s?[А-ЯЁ]\."
     r"|\b[А-ЯЁ]\.\s?[А-ЯЁ]\.\s?[А-ЯЁ][а-яё]+(?:ов|ев|ин|ын|ский|цкий|ова|ева|ина|ына|ская|цкая)\b")
 
+# фамилия рядом с уже замаскированным именем: «[NAME] Смирнова», «Петрову [NAME]»
+_SURNAME = (r"[А-ЯЁ][а-яё]+(?:ов|ев|ёв|ин|ын|ский|цкий|ова|ева|ёва|ина|ына|ская|цкая)"
+            r"(?:а|у|ым|ой|е|ы|ого|ому|им|ую)?")
+SURNAME_NEAR_RE = re.compile(r"\[NAME\]\s+" + _SURNAME + r"\b|\b" + _SURNAME + r"\s+\[NAME\]")
+
 FALLBACK_NAMES = ("Анна", "Борис", "Ольга")
 
 
@@ -90,6 +95,7 @@ def mask_text(text: str) -> str:
     names = _names_re()
     if names is not None:
         out = names.sub("[NAME]", out)
+    out = SURNAME_NEAR_RE.sub("[NAME]", out)
     return out
 
 
