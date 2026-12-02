@@ -49,7 +49,8 @@ INITIALS_RE = re.compile(
 # фамилия рядом с уже замаскированным именем: «[NAME] Смирнова», «Петрову [NAME]»
 _SURNAME = (r"[А-ЯЁ][а-яё]+(?:ов|ев|ёв|ин|ын|ский|цкий|ова|ева|ёва|ина|ына|ская|цкая)"
             r"(?:а|у|ым|ой|е|ы|ого|ому|им|ую)?")
-SURNAME_NEAR_RE = re.compile(r"\[NAME\]\s+" + _SURNAME + r"\b|\b" + _SURNAME + r"\s+\[NAME\]")
+_NAME_TOKEN = r"(\[NAME(?:_\d+)?\])"
+SURNAME_NEAR_RE = re.compile(_NAME_TOKEN + r"\s+" + _SURNAME + r"\b|\b" + _SURNAME + r"\s+" + _NAME_TOKEN)
 
 FALLBACK_NAMES = ("Анна", "Борис", "Ольга")
 
@@ -81,27 +82,68 @@ def _names_re() -> re.Pattern | None:
                       + r")(?:а|я|ы|и|е|у|ю|ой|ей|ом|ем)?\b")
 
 
-def mask_text(text: str) -> str:
-    """Строка → строка без ПДн. Порядок: длинные числа раньше коротких."""
+def _token(kind: str, original: str, found: dict | None) -> str:
+    """Метка ПДн. Без found — «[PHONE]»; с found — нумерованная «[PHONE_2]»:
+    одно значение — один номер метки, имя — по основе («Анна», «Анну» → одна)."""
+    if found is None:
+        return f"[{kind}]"
+    words = original.split()
+    key = words[0][:3].lower() if kind == "NAME" and words else original
+    table = found.setdefault(kind, {})
+    if key not in table:
+        table[key] = (len(table) + 1, original)
+    return f"[{kind}_{table[key][0]}]"
+
+
+def _sub(regex: re.Pattern, kind: str, text: str, found: dict | None, prefix_group: int = 0) -> str:
+    def replace(m: re.Match) -> str:
+        prefix = m.group(prefix_group) if prefix_group else ""
+        return prefix + _token(kind, m.group(0)[len(prefix):], found)
+    return regex.sub(replace, text)
+
+
+def _surname_near(m: re.Match) -> str:
+    return m.group(1) or m.group(2)  # фамилия поглощается меткой имени рядом
+
+
+def mask_text(text: str, found: dict | None = None) -> str:
+    """Строка → строка без ПДн. Порядок: длинные числа раньше коротких.
+
+    found — таблица «вид → значение → номер метки»: её заполняет маскирование
+    облачного вызова, по ней ответ облака возвращает клиенту его данные.
+    """
     if not text or not isinstance(text, str):
         return text
-    out = ACCOUNT_RE.sub("[ACCOUNT]", text)
-    out = CARD_RE.sub("[CARD]", out)
-    out = PASSPORT_RE.sub(lambda m: m.group(1) + "[PASSPORT]", out)
-    out = PHONE_RE.sub("[PHONE]", out)
-    out = EMAIL_RE.sub("[EMAIL]", out)
-    out = FIO_RE.sub("[NAME]", out)
-    out = INITIALS_RE.sub("[NAME]", out)
+    out = _sub(ACCOUNT_RE, "ACCOUNT", text, found)
+    out = _sub(CARD_RE, "CARD", out, found)
+    out = _sub(PASSPORT_RE, "PASSPORT", out, found, prefix_group=1)
+    out = _sub(PHONE_RE, "PHONE", out, found)
+    out = _sub(EMAIL_RE, "EMAIL", out, found)
+    out = _sub(FIO_RE, "NAME", out, found)
+    out = _sub(INITIALS_RE, "NAME", out, found)
     names = _names_re()
     if names is not None:
-        out = names.sub("[NAME]", out)
-    out = SURNAME_NEAR_RE.sub("[NAME]", out)
+        out = _sub(names, "NAME", out, found)
+    out = SURNAME_NEAR_RE.sub(_surname_near, out)
     return out
 
 
-def _mask_content(content):
+def restore_map(found: dict) -> dict[str, str]:
+    """Нумерованная метка → исходное значение (первое вхождение)."""
+    return {f"[{kind}_{n}]": value for kind, table in found.items() for n, value in table.values()}
+
+
+def unmask_text(text: str, restore: dict[str, str]) -> str:
+    if not text or not isinstance(text, str):
+        return text
+    for token in sorted(restore, key=len, reverse=True):  # [PHONE_12] раньше [PHONE_1]
+        text = text.replace(token, restore[token])
+    return text
+
+
+def _mask_content(content, found: dict | None = None):
     if isinstance(content, str):
-        return mask_text(content)
+        return mask_text(content, found)
     if isinstance(content, list):
         masked = []
         for block in content:
@@ -109,15 +151,15 @@ def _mask_content(content):
                 block = dict(block)
                 for key in ("text", "content"):
                     if isinstance(block.get(key), str):
-                        block[key] = mask_text(block[key])
+                        block[key] = mask_text(block[key], found)
             elif isinstance(block, str):
-                block = mask_text(block)
+                block = mask_text(block, found)
             masked.append(block)
         return masked
     return content
 
 
-def mask_messages(messages: list[dict]) -> list[dict]:
+def mask_messages(messages: list[dict], found: dict | None = None) -> list[dict]:
     """Копия списка chat-сообщений с замаскированным текстом; исходник не меняется."""
     result = []
     for message in messages or []:
@@ -126,13 +168,35 @@ def mask_messages(messages: list[dict]) -> list[dict]:
             continue
         item = copy.deepcopy(message)
         if "content" in item:
-            item["content"] = _mask_content(item["content"])
+            item["content"] = _mask_content(item["content"], found)
         for call in item.get("tool_calls") or []:
             fn = call.get("function") if isinstance(call, dict) else None
             if isinstance(fn, dict) and isinstance(fn.get("arguments"), str):
-                fn["arguments"] = mask_text(fn["arguments"])
+                fn["arguments"] = mask_text(fn["arguments"], found)
         result.append(item)
     return result
+
+
+def _unmask_response(response, restore: dict[str, str]) -> None:
+    """Ответ облака: метки клиента → его значения (текст и аргументы вызовов).
+
+    Без этого клиент видит «[NAME], …», а агент действий в облаке передаст
+    в инструмент «[PHONE]» вместо номера. Наружу данные по-прежнему не уходят:
+    подстановка идёт на нашей стороне, после ответа.
+    """
+    try:
+        for choice in getattr(response, "choices", None) or []:
+            message = getattr(choice, "message", None)
+            if message is None:
+                continue
+            if isinstance(message.content, str):
+                message.content = unmask_text(message.content, restore)
+            for call in getattr(message, "tool_calls", None) or []:
+                fn = getattr(call, "function", None)
+                if fn is not None and isinstance(fn.arguments, str):
+                    fn.arguments = unmask_text(fn.arguments, restore)
+    except Exception:  # noqa: BLE001 — обратная подстановка не роняет ход
+        pass
 
 
 class _MaskedCompletions:
@@ -140,13 +204,18 @@ class _MaskedCompletions:
         self._completions = completions
 
     async def create(self, *args, **kwargs):
+        found: dict = {}
         if "messages" in kwargs:
-            kwargs["messages"] = mask_messages(list(kwargs["messages"]))
+            kwargs["messages"] = mask_messages(list(kwargs["messages"]), found)
             if os.environ.get("ANONYMIZE_LOG", "0") not in ("", "0"):
                 print("[anonymizer] облачный контекст после маскирования: "
                       + json.dumps(kwargs["messages"], ensure_ascii=False, default=str)[:4000],
                       file=sys.stderr, flush=True)
-        return await self._completions.create(*args, **kwargs)
+        response = await self._completions.create(*args, **kwargs)
+        restore = restore_map(found)
+        if restore and not kwargs.get("stream"):
+            _unmask_response(response, restore)
+        return response
 
     def __getattr__(self, name):
         return getattr(self._completions, name)
