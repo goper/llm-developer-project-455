@@ -1,0 +1,23 @@
+docs/economics.md
+  s_d41c4e028801be::t_f849f044dd2c0c 1,4-11,15-28,30-57,59,61-71
+  s_d41c4e028801be::t_baf7285c020012 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "0.0.70",
+  "base_commit_sha": "34ab38b1ebbba0095d7bf27e2b85dc736f45e994",
+  "prompts": {},
+  "sessions": {
+    "s_d41c4e028801be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47e4e225-cdbb-40eb-9008-53530ec8225f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null,
+      "accepted_lines": 64,
+      "overridden_lines": 0
+    }
+  },
+  "install_id": "6bb35f1b-13de-4f29-82d6-96fc6b3ae5f8"
+}
